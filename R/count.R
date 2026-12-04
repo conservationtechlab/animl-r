@@ -103,8 +103,8 @@ deduplicate <- function(image_detections, iou_threshold = 0.9) {
 #' Count detections per species across image sequences
 #'
 #' Groups detections into sequences per station (via the existing
-#' sequence_calculation()), then counts detections per species,
-#' averaged across the images within each sequence.
+#' sequence_calculation()), then counts detections per species in each
+#' image and aggregates (max or mean) across the images within each sequence.
 #'
 #' @param detections dataframe, output of parse_detections()
 #' @param station_col column name representing the station or camera,
@@ -116,11 +116,19 @@ deduplicate <- function(image_detections, iou_threshold = 0.9) {
 #' @param maxdiff max time difference in seconds between images in a
 #'   sequence, default = 60
 #' @param max_n optional max number of images per sequence to
-#'   consider, default = NULL (no limit)
+#'   consider, taking the earliest images in capture order,
+#'   default = NULL (no limit)
+#' @param count_type "max" or "mean", how to aggregate per-image counts
+#'   within a sequence, default = "max"
 #' @param classes character vector of category_label values to count.
 #'   NULL (default) counts every class found, except "empty".
+#' @param file_col column name containing the image file path,
+#'   default = "filepath"
+#' @param timestamp_col column name containing the image timestamp,
+#'   default = "datetime"
 #'
-#' @returns dataframe, one row per sequence with averaged counts per species
+#' @returns dataframe, one row per sequence with aggregated (max or mean)
+#'   counts per species
 #' @export
 #'
 #' @examples
@@ -128,13 +136,24 @@ deduplicate <- function(image_detections, iou_threshold = 0.9) {
 #' counts <- count_detections(detections, station_col = "station")
 #' }
 count_detections <- function(detections,
-                              station_col = "station",
-                              confidence_threshold = 0.5,
-                              iou_threshold = 0.9,
-                              maxdiff = 60,
-                              max_n = NULL,
-                              classes = NULL) {
-  detections <- sequence_calculation(detections, station_col = station_col, maxdiff = maxdiff)
+                             station_col = "station",
+                             confidence_threshold = 0.5,
+                             iou_threshold = 0.9,
+                             maxdiff = 60,
+                             max_n = NULL,
+                             count_type = "max",
+                             classes = NULL,
+                             file_col = "filepath",
+                             timestamp_col = "datetime") {
+  if (!count_type %in% c("max", "mean")) {
+    stop("count_type must be 'max' or 'mean'")
+  }
+  agg_fn <- if (count_type == "max") max else mean
+
+  detections <- sequence_calculation(detections, station_col = station_col,
+                                     file_col = file_col,
+                                     timestamp_col = timestamp_col,
+                                     maxdiff = maxdiff)
 
   if (is.null(classes)) {
     classes <- unique(detections$category_label)
@@ -147,15 +166,17 @@ count_detections <- function(detections,
 
   results <- list()
 
-  for (seq_id in unique(detections$sequence)) {
+  for (seq_id in sort(unique(detections$sequence))) {
     seq_group <- detections[detections$sequence == seq_id, ]
+    # keep images in capture order so max_n takes the first N images
+    seq_group <- seq_group[order(seq_group[[timestamp_col]], seq_group[[file_col]]), ]
     image_counts <- list()
 
-    filepaths <- unique(seq_group$filepath)
+    filepaths <- unique(seq_group[[file_col]])
     for (i in seq_along(filepaths)) {
       if (!is.null(max_n) && i > max_n) { break }
 
-      image_group <- seq_group[seq_group$filepath == filepaths[i], ]
+      image_group <- seq_group[seq_group[[file_col]] == filepaths[i], ]
       kept <- deduplicate(image_group, iou_threshold)
 
       counts <- stats::setNames(as.list(rep(0, length(classes))), classes)
@@ -169,14 +190,16 @@ count_detections <- function(detections,
     }
 
     if (length(image_counts) > 0) {
-      avg_counts <- stats::setNames(
+      agg_counts <- stats::setNames(
         lapply(classes, function(cls) {
-          mean(vapply(image_counts, function(c) c[[cls]], numeric(1)))
+          agg_fn(vapply(image_counts, function(c) c[[cls]], numeric(1)))
         }),
         classes
       )
-      avg_counts$sequence <- seq_id
-      results[[length(results) + 1]] <- as.data.frame(avg_counts, stringsAsFactors = FALSE)
+      agg_counts$sequence <- seq_id
+      results[[length(results) + 1]] <- as.data.frame(agg_counts,
+                                                      stringsAsFactors = FALSE,
+                                                      check.names = FALSE)
     }
   }
 

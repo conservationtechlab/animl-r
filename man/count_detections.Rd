@@ -11,7 +11,10 @@ count_detections(
   iou_threshold = 0.9,
   maxdiff = 60,
   max_n = NULL,
-  classes = NULL
+  count_type = "max",
+  classes = NULL,
+  file_col = "filepath",
+  timestamp_col = "datetime"
 )
 }
 \arguments{
@@ -30,18 +33,29 @@ detection, default = 0.5}
 sequence, default = 60}
 
 \item{max_n}{optional max number of images per sequence to
-consider, default = NULL (no limit)}
+consider, taking the earliest images in capture order,
+default = NULL (no limit)}
+
+\item{count_type}{"max" or "mean", how to aggregate per-image counts
+within a sequence, default = "max"}
 
 \item{classes}{character vector of category_label values to count.
 NULL (default) counts every class found, except "empty".}
+
+\item{file_col}{column name containing the image file path,
+default = "filepath"}
+
+\item{timestamp_col}{column name containing the image timestamp,
+default = "datetime"}
 }
 \value{
-dataframe, one row per sequence with averaged counts per species
+dataframe, one row per sequence with aggregated (max or mean)
+counts per species
 }
 \description{
 Groups detections into sequences per station (via the existing
-sequence_calculation()), then counts detections per species,
-averaged across the images within each sequence.
+sequence_calculation()), then counts detections per species in each
+image and aggregates (max or mean) across the images within each sequence.
 }
 \examples{
 \dontrun{
