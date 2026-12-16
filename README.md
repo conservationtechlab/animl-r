@@ -143,8 +143,39 @@ animl::animl_install()
 
 You will be prompted to restart your R session.
 
+Running animl on an NVIDIA GPU requires NVIDIA driver 580 or newer (check with `nvidia-smi`).
+On Windows, `animl_install()` installs the CUDA 13.0 build of PyTorch, because PyPI only provides a CPU-only build there.
+On Linux, the standard PyTorch build already includes CUDA.
+
+If you set up `animl_env` on Windows with an earlier version of animl, rebuild it to get the GPU-enabled PyTorch:
+```R
+animl::delete_pyenv()
+animl::animl_install()
+```
 
 Animl-r can also be installed by downloading this repo, opening the animl.Rproj file in RStudio and selecting Build -> Install Package.
+
+
+### Exiftool
+Exiftool is not required for animl to run, but is required for reading metadata from images and videos and is recommended for sequence_calculation. Please install exiftool before running animl.
+
+macOS:
+```
+brew install exiftool
+```
+
+Windows:
+```
+winget install -e --id OliverBetz.ExifTool
+```
+
+Linux:
+```
+sudo apt install libimage-exiftool-perl
+```
+
+Exiftool can also be installed via https://exiftool.org/install.html
+
 
 
 # Release Notes 
