@@ -1,12 +1,12 @@
-#' File Management Module
-#'
-#' This module provides functions and classes for managing files and directories.
-#'
-#' Kyra Swanson 2023
+# File Management Module
+#
+# This module provides functions for managing files and directories.
+#
+# Kyra Swanson 2023
 
 
 #' Find Image/Video Files and Gather exif Data
-#
+#'
 #' @param image_dir folder to search through and find media files
 #' @param exif returns date and time information from exif data, defaults to true
 #' @param out_file .csv file to save manifest as
@@ -135,7 +135,7 @@ load_data <- function(file) {
 #' @param file the full path of the file to check
 #' @param output_type str to specify file name in prompt description
 #'
-#' @return a boolean indicating wether a file was found 
+#' @return a boolean indicating whether a file was found 
 #'             and the user wants to load or not
 #' @importFrom methods is
 #'
@@ -267,27 +267,31 @@ list_models <- function(){
 
 #' Get start and stop dates for each camera folder.
 #'
-#' @param manifest_dir either file manifest or directory of files to analyze
+#' @param manifest file manifest dataframe with file paths and timestamps
 #' @param file_col column in manifest to use for file paths, defaults to "filepath"
-#' @param camera_depth directory depth from which to split cameras
-#' @param timestamp_col column in manifest to use for datetime information, defaults to "datetime"
+#' @param camera_depth depth of the camera directory, counted from the deepest folder that
+#'   contains every file in the manifest (depth 0). For example, if file paths are in the
+#'   format "root/camera/file.jpg", camera_depth would be 1. Defaults to 1.
+#'   Ignored if manifest already has a "camera" column.
+#' @param timestamp_col column in manifest to use for datetime information, defaults to "datetime".
+#'   If missing, file modification times are used.
 #'
 #' @returns times dataframe with min and max timestamp per camera
 #' @export
 #'
 #' @examples
 #' \dontrun{
-#' active_times('path/to/data', recursive=TRUE, camera_depth=2)
+#' times <- active_times(manifest)
 #' }
-active_times <- function(manifest_dir,
+active_times <- function(manifest,
                          file_col='filepath',
-                         camera_depth=0,
+                         camera_depth=1,
                          timestamp_col="datetime"){
 
   animl_py <- .animl_internal$animl_py
-  animl_py$active_times(manifest_dir=manifest_dir,
-                        file_col=file_col, 
-                        camera_depth=camera_depth,
+  animl_py$active_times(manifest,
+                        file_col=file_col,
+                        camera_depth=as.integer(camera_depth),
                         timestamp_col=timestamp_col)
 }
 
@@ -295,11 +299,11 @@ active_times <- function(manifest_dir,
 #' Calculate sequence from timestamps
 #'
 #' @param manifest dataframe of images with station and timestamp columns
-#' @param station_col a column in the animals and empty data frame that indicates the camera or camera station
-#' @param sort_columns list of columns to sort by before calculating sequences. Defaults to None, which sorts by station_col and timestamp_col.
-#' @param file_col column name representing the file path. Defaults to "filepath".
+#' @param station_col column in manifest that indicates the camera or camera station
+#' @param sort_columns vector of columns to sort by before calculating sequences. Defaults to NULL, which sorts by station_col and timestamp_col.
+#' @param file_col column name representing the file path, must be present in manifest. Defaults to "filepath".
 #' @param timestamp_col column name representing the timestamp in format "%Y-%m-%d %H:%M:%S". Defaults to "datetime".
-#' @param maxdiff max time difference in seconds between sequences, default = 60
+#' @param maxdiff maximum time difference in seconds from the first image of a sequence for an image to join it, default = 60
 #'
 #' @returns manifest with sequence column, with a unique number associated with each sequence
 #' @export
@@ -320,6 +324,9 @@ sequence_calculation <- function(manifest,
   }
   if (!is.numeric(maxdiff) || maxdiff < 0) {
     stop("'maxdiff' must be a number >= 0")
+  }
+  if (!file_col %in% colnames(manifest)) {
+    stop(paste0("DataFrame must contain '", file_col, "' column."))
   }
   if (!timestamp_col %in% colnames(manifest)) {
     stop(paste0("DataFrame must contain '", timestamp_col, "' column."))

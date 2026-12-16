@@ -2,7 +2,7 @@
 % Please edit documentation in R/train.R
 \name{train_classifier}
 \alias{train_classifier}
-\title{Model Training}
+\title{Train a model with a Config file}
 \usage{
 train_classifier(cfg)
 }
@@ -13,10 +13,6 @@ train_classifier(cfg)
 None
 }
 \description{
-This module provides functions for training and testing classifier models
-}
-\details{
-Kyra Swanson 2025
 Train a model with a Config file
 }
 \examples{

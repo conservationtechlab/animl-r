@@ -1,5 +1,13 @@
-# VARIABLE FOR VERSION
-ANIML_VERSION <- "3.3.2"
+# Minimum animl-py version. animl-r and animl-py release minor versions
+# together, but patch releases are independent, so any animl-py patch in the
+# same minor series is accepted (pip "~=": >=3.4.0, ==3.4.*).
+ANIML_VERSION <- "3.4.0"
+ANIML_REQUIREMENT <- sprintf("animl~=%s", ANIML_VERSION)
+# CUDA 13.0 builds of torch, for Windows only: PyPI only has CPU builds there
+# (Linux builds on PyPI already include CUDA). Install torch from this index
+# alone, before animl: with --extra-index-url pip would pick a newer CPU build
+# from PyPI.
+TORCH_INDEX_URL <- "https://download.pytorch.org/whl/cu130"
 
 animl_module_installed <- function() {
   tryCatch(
@@ -21,7 +29,7 @@ animl_module_installed <- function() {
 #' @export
 #'
 #' @examples
-#' \dontrun{animl_install("animl_env", ANIML_VERSION, python_version="3.12")}
+#' \dontrun{load_animl("animl_env")}
 load_animl <- function(envname = "animl_env",
                        python_version = "3.12",
                        interactive = TRUE) {
@@ -82,14 +90,15 @@ load_animl <- function(envname = "animl_env",
       animl_py <- reticulate::import("animl", delay_load = TRUE)
       animl_py_version <- animl_py$'__version__'
       
+      
       # check version match
-      if (!(extract_major_minor(animl_py_version) == extract_major_minor(ANIML_VERSION))) {
-        msg(paste0("animl-py version conflicts with current version.\n",
-                   "To update animl-py, run animl::update_animl_py()."))
+      if (!animl_py_compatible(animl_py_version)) {
+        msg(paste0("animl-py version ", animl_py_version, " incompatible, requires ", ANIML_REQUIREMENT,
+                   "\nTo update animl-py, run animl::update_animl_py()."))
       }
       # correct version
       else {
-        msg(sprintf("animl %s successfully loaded.", ANIML_VERSION))
+        msg(sprintf("animl-py %s successfully loaded.", animl_py_version))
         assign("animl_py", animl_py, envir = .animl_internal)
       }
       # 4) Check external dependencies when interactive
@@ -123,6 +132,28 @@ extract_major_minor <- function(version_string) {
 }
 
 
+#' Check an animl-py version against ANIML_REQUIREMENT
+#'
+#' Compatible means the same major.minor release as ANIML_VERSION, and no
+#' older than it. Any patch release is accepted.
+#'
+#' @param version_string installed animl-py version, e.g. "3.4.1"
+#'
+#' @returns TRUE if compatible
+#'
+#' @noRd
+#'
+#' @examples
+#' \dontrun{animl_py_compatible("3.4.1")}
+animl_py_compatible <- function(version_string) {
+  # drop pre-release or local suffixes such as "rc1" or "+cu130"
+  release <- sub("^([0-9]+(\\.[0-9]+)*).*$", "\\1", version_string)
+  if (!grepl("^[0-9]+\\.[0-9]+", release)) { return(FALSE) }
+  identical(extract_major_minor(release), extract_major_minor(ANIML_VERSION)) &&
+    package_version(release) >= package_version(ANIML_VERSION)
+}
+
+
 #' Install animl-py Python environment
 #'
 #' @param envname name of python environment
@@ -151,7 +182,7 @@ animl_install <- function(envname = "animl_env", python_version = "3.12") {
     # 2. Create new environment
     message("\n", sprintf("2. Creating a Python Environment (%s)", envname))
     animl_path <- tryCatch(expr = create_pyenv(python_version = python_version, envname = envname),
-                           error = function(e) stop(e, "An error occur when animl_install was creating the Python Environment."))
+                           error = function(e) stop(e, "An error occurred when animl_install was creating the Python Environment."))
     message("animl successfully installed. Restart R session to see changes.\n")
   }
   # animl_env exists
@@ -162,14 +193,19 @@ animl_install <- function(envname = "animl_env", python_version = "3.12") {
       animl_py <- reticulate::import("animl", delay_load = TRUE)
       current_version <- animl_py$'__version__'
       # check version match
-      if (!identical(ANIML_VERSION, current_version)){
+      if (!animl_py_compatible(current_version)){
         update_animl_py()
       }
     }
     # animl-py not yet installed
     else{
       message("\n3. Installing animl-py...")
-      package <- sprintf("animl==%s", ANIML_VERSION)
+      package <- ANIML_REQUIREMENT
+      if (.Platform$OS.type == "windows") {
+        # install torch first
+        reticulate::py_install(c("torch", "torchvision"), pip=TRUE,
+                               pip_options=paste("--index-url", TORCH_INDEX_URL))
+      }
       reticulate::py_install(package, pip=TRUE)
       message("animl successfully installed. Restart R session to see changes.\n")
     }
@@ -179,7 +215,7 @@ animl_install <- function(envname = "animl_env", python_version = "3.12") {
 }
 
 
-#' Update animl-py version for the given environment
+#' Update animl-py to the newest patch release compatible with this version of animl
 #'
 #' @param envname name of python environment
 #'
@@ -187,7 +223,7 @@ animl_install <- function(envname = "animl_env", python_version = "3.12") {
 #' @export
 #'
 #' @examples
-#' \dontrun{update_animl_py(py_env = "animl_env")}
+#' \dontrun{update_animl_py(envname = "animl_env")}
 update_animl_py <- function(envname = "animl_env") {
   if (!interactive()) {
     stop(paste0("update_animl_py() must be run interactively.",
@@ -198,8 +234,7 @@ update_animl_py <- function(envname = "animl_env") {
     stop("Please install the 'reticulate' package first: install.packages('reticulate')", call. = FALSE)
   }
   
-  # load animl-py, check version
-  message("animl-py version mismatch, reinstalling...")
+  message(sprintf("Installing the newest animl-py release matching %s...", ANIML_REQUIREMENT))
   
   # get env
   try_venv  <- try(reticulate::use_virtualenv(envname, required = TRUE), silent = TRUE)
@@ -216,7 +251,12 @@ update_animl_py <- function(envname = "animl_env") {
   }
   # reinstall animl
   else{
-    reticulate::py_install(sprintf("animl==%s", ANIML_VERSION), pip=TRUE)
+    if (.Platform$OS.type == "windows") {
+      reticulate::py_install(c("torch", "torchvision"), pip=TRUE,
+                             pip_options=paste("--index-url", TORCH_INDEX_URL))
+    }
+    # --upgrade so an older compatible patch is replaced by the newest one
+    reticulate::py_install(ANIML_REQUIREMENT, pip=TRUE, pip_options="--upgrade")
     message("animl successfully installed. Restart R session to see changes.\n")
     
   }
@@ -249,7 +289,11 @@ create_pyenv <- function(envname = "animl_env", python_version = "3.12") {
   
   # 3) Install animl-py
   message("\n3. Installing animl-py...")
-  package <- sprintf("animl==%s", ANIML_VERSION)
+  package <- ANIML_REQUIREMENT
+  if (.Platform$OS.type == "windows") {
+    reticulate::py_install(c("torch", "torchvision"), envname=envname, pip=TRUE,
+                           pip_options=paste("--index-url", TORCH_INDEX_URL))
+  }
   reticulate::py_install(package, envname=envname, pip=TRUE)
   
   # 4) Check external dependencies
@@ -335,7 +379,8 @@ animl_install_instructions <- function() {
     "  WIN: ~\\.virtualenvs\\animl_env\\Scripts\\activate\n",
     "  LIN: source ~/.virtualenvs/animl_env/bin/activate\n",
     "  pip install --upgrade pip\n",
-    "  pip install animl\n\n",
+    "  pip install torch torchvision --index-url ", TORCH_INDEX_URL, "  (Windows only)\n",
+    "  pip install \"", ANIML_REQUIREMENT, "\"\n\n",
     "Restart R session and reload animl library.",
     sep = ""
   )

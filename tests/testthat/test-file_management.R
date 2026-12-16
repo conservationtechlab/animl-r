@@ -96,6 +96,7 @@ test_that("check_file returns FALSE when file does not exist", {
 test_that("sequence_calculation returns a data frame with a sequence column", {
   df <- data.frame(
     station  = c("A", "A"),
+    filepath = "img.jpg",
     datetime = c("2023-01-01 10:00:00", "2023-01-01 10:00:30"),
     stringsAsFactors = FALSE
   )
@@ -107,6 +108,7 @@ test_that("sequence_calculation returns a data frame with a sequence column", {
 test_that("sequence_calculation groups consecutive rows within maxdiff into same sequence", {
   df <- data.frame(
     station  = c("A", "A", "A"),
+    filepath = "img.jpg",
     datetime = c("2023-01-01 10:00:00", "2023-01-01 10:00:30", "2023-01-01 10:01:00"),
     stringsAsFactors = FALSE
   )
@@ -117,6 +119,7 @@ test_that("sequence_calculation groups consecutive rows within maxdiff into same
 test_that("sequence_calculation assigns different sequences to rows > maxdiff apart", {
   df <- data.frame(
     station  = c("A", "A"),
+    filepath = "img.jpg",
     datetime = c("2023-01-01 10:00:00", "2023-01-01 11:00:00"),
     stringsAsFactors = FALSE
   )
@@ -127,6 +130,7 @@ test_that("sequence_calculation assigns different sequences to rows > maxdiff ap
 test_that("sequence_calculation assigns different sequences to different stations even if close in time", {
   df <- data.frame(
     station  = c("A", "B"),
+    filepath = "img.jpg",
     datetime = c("2023-01-01 10:00:00", "2023-01-01 10:00:05"),
     stringsAsFactors = FALSE
   )
@@ -137,6 +141,7 @@ test_that("sequence_calculation assigns different sequences to different station
 test_that("sequence_calculation errors when station_col is empty string", {
   df <- data.frame(
     station  = "A",
+    filepath = "img.jpg",
     datetime = "2023-01-01 10:00:00",
     stringsAsFactors = FALSE
   )
@@ -146,6 +151,7 @@ test_that("sequence_calculation errors when station_col is empty string", {
 test_that("sequence_calculation errors when maxdiff is negative", {
   df <- data.frame(
     station  = "A",
+    filepath = "img.jpg",
     datetime = "2023-01-01 10:00:00",
     stringsAsFactors = FALSE
   )
@@ -153,8 +159,35 @@ test_that("sequence_calculation errors when maxdiff is negative", {
 })
 
 test_that("sequence_calculation errors when timestamp_col is not present in manifest", {
-  df <- data.frame(station = "A", stringsAsFactors = FALSE)
+  df <- data.frame(station = "A", filepath = "img.jpg", stringsAsFactors = FALSE)
   expect_error(sequence_calculation(df, station_col = "station", timestamp_col = "datetime"))
+})
+
+test_that("sequence_calculation errors when file_col is not present in manifest", {
+  df <- data.frame(
+    station  = "A",
+    datetime = "2023-01-01 10:00:00",
+    stringsAsFactors = FALSE
+  )
+  expect_error(sequence_calculation(df, station_col = "station"), "filepath")
+})
+
+# active_times ------------------------------------------------------------
+
+test_that("active_times takes a manifest as its first argument", {
+  expect_equal(names(formals(active_times))[1], "manifest")
+})
+
+test_that("active_times returns min and max timestamp per camera", {
+  skip_if(!animl_py_available(), "animl_py not available")
+  df <- data.frame(
+    filepath = c("/a/cam1/x.jpg", "/a/cam1/y.jpg", "/a/cam2/z.jpg"),
+    datetime = c("2023-01-01 10:00:00", "2023-01-02 10:00:00", "2023-01-03 10:00:00"),
+    camera   = c("cam1", "cam1", "cam2"),
+    stringsAsFactors = FALSE
+  )
+  result <- active_times(df)
+  expect_equal(nrow(result), 2)
 })
 
 # animl_py-dependent tests ------------------------------------------------
@@ -200,4 +233,12 @@ test_that("download_model requires animl_py", {
 test_that("list_models requires animl_py", {
   skip_if(!animl_py_available(), "animl_py not available")
   skip("list_models requires network access — test manually")
+})
+
+# extract_frames ---------------------------------------------------------
+
+test_that("extract_frames has quiet parameter defaulting to FALSE", {
+  params <- formals(extract_frames)
+  expect_true("quiet" %in% names(params))
+  expect_false(params$quiet)
 })

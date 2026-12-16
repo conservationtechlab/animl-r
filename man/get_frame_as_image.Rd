@@ -9,7 +9,7 @@ get_frame_as_image(video_path, frame = 0)
 \arguments{
 \item{video_path}{path to video file}
 
-\item{frame}{frame number to extract  (default is 0)}
+\item{frame}{frame number to extract (default is 0)}
 }
 \value{
 rgb_frame: extracted frame as RGB image

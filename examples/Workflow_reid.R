@@ -1,4 +1,4 @@
-# animl Classification Workflow
+# animl Re-Identification Workflow
 #
 # c 2021 Mathias Tobler
 # Maintained by Kyra Swanson
@@ -8,43 +8,30 @@
 # Setup
 #-------------------------------------------------------------------------------
 library(animl)
-library(reticulate)
-use_condaenv("animl-gpu")
 
-imagedir <- "/examples/Southwest/"
+imagedir <- "examples/Southwest"
 
-#create global variable file and directory namesfrom animl import file_management
+#create global variables for output file and directory names
 WorkingDirectory(imagedir, globalenv())
 
 # Build file manifest for all images and videos within base directory
-files <- build_file_manifest(imagedir, out_file=filemanifest, exif=TRUE)
-
-#===============================================================================
-# Add Project-Specific Info
-#====================================+==========================================
-
-# Get Station
-basedepth=length(strsplit(imagedir,split="/")[[1]])
-files$Station <- sapply(files$FilePath, function(x) strsplit(x,"/")[[1]][basedepth])
+files <- build_file_manifest(imagedir, out_file=filemanifest_file, exif=TRUE,
+                             station_depth = 0, camera_depth = 0)
 
 # Process videos, extract frames for ID
-allframes <- extract_frames(files, out_dir = vidfdir, out_file=imageframes,
-                           frames=1, parallel=F, workers=parallel::detectCores())
+allframes <- extract_frames(files, frames=1, out_file=imageframes_file,
+                            parallel=TRUE, num_workers=parallel::detectCores())
 
 #===============================================================================
 # MegaDetector
 #===============================================================================
-# Most functions assume MegaDetector version 5. If using an earlier version of 
-# MD, specify detectObjectBatch with argument 'mdversion'.
 
-# PyTorch Via Animl-Py
-md_py <- megadetector("~/models/md_v5b.0.0.pt")
+# see list_models() and download_model() to get model files
+md_py <- load_detector("~/models/md_v5b.0.0.pt", model_type = 'mdv5')
 
-mdraw <- detect_MD_batch(md_py, allframes)
-mdresults <- parse_MD(mdraw, manifest = allframes, out_file = detections)
+mdraw <- detect(md_py, allframes, 1280, 1280, batch_size=4, checkpoint_path = mdraw_file)
+mdresults <- parse_detections(mdraw, manifest = allframes, out_file = detections_file)
 
-#mdresults <- read.csv(detections)
-#mdresults$Station <- sapply(mdresults$FilePath, function(x) strsplit(x,"/")[[1]][5])
 #select animal crops for classification
 animals <- get_animals(mdresults)
 empty <- get_empty(mdresults)
@@ -53,35 +40,34 @@ empty <- get_empty(mdresults)
 # Species Classifier
 #===============================================================================
 
-classes <- read.csv('~/models/sdzwa_southwest_v3_classes.csv')
-class_list <- classes$Code
-southwest <- load_model('~/models/sdzwa_southwest_v3.pt', length(class_list))
+southwest <- load_classifier('~/models/sdzwa_southwest_v3.pt',
+                             '~/models/sdzwa_southwest_v3_classes.csv')
 
 # get likelihoods
-pred_raw <- predict_species(animals, southwest, out_file=predictions)
-
-# Single Classification
-animals <- single_classification(animals, pred_raw, class_list)
-manifest <- rbind(animals, empty)
+pred_raw <- classify(southwest$model, animals, resize_width=299, resize_height=299,
+                     out_file=predictions_file, batch_size=4)
 
 # Sequence Classification
-manifest <- sequence_classification(animals, empty=empty, pred_raw, classes=class_list, "Station", emptyclass="empty")
-
+manifest <- sequence_classification(animals, empty=empty, pred_raw,
+                                    classes=southwest$classes$class,
+                                    station_col="station", empty_class="empty")
 
 #===============================================================================
 # Symlinks
 #===============================================================================
 
 #symlink species predictions
-alldata <- sort_species(manifest, linkdir)
-write.csv(alldata, results)
-
-#symlink MD detections only
-sort_MD(manifest, linkdir)
+manifest <- export_folders(manifest, linkdir, out_file = results_file)
 
 #===============================================================================
 # REID
 #===============================================================================
-miew = load_miewid("~/models/miewid_v3.bin")
-embeddings = extract_embeddings(files, miew)
 
+# embed only the animal detections
+reid_animals <- get_animals(manifest)
+
+miew <- load_miew("~/models/miewid_v3.bin")
+embeddings <- extract_miew_embeddings(miew, reid_animals, batch_size=4)
+
+# pairwise distances between detections; smaller means more likely the same individual
+dist_matrix <- compute_distance_matrix(embeddings, embeddings, metric='cosine')

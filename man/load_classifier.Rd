@@ -2,7 +2,7 @@
 % Please edit documentation in R/classification.R
 \name{load_classifier}
 \alias{load_classifier}
-\title{Load a Classifier Model and Class_list}
+\title{Load a Classifier Model and Class List}
 \usage{
 load_classifier(
   model_path,
@@ -15,7 +15,7 @@ load_classifier(
 \arguments{
 \item{model_path}{path to model}
 
-\item{classes}{path to class list or loaded class list}
+\item{classes}{path to class list, loaded class list, or number of classes}
 
 \item{device}{send model to the specified device}
 
@@ -27,7 +27,7 @@ load_classifier(
 list with two elements: $model - classifier model, $classes - class list as dataframe or null
 }
 \description{
-Load a Classifier Model and Class_list
+Load a Classifier Model and Class List
 }
 \examples{
 \dontrun{

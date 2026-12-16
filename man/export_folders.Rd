@@ -25,7 +25,7 @@ export_folders(
 
 \item{label_col}{specify 'prediction' for species or 'category_label' for megadetector class}
 
-\item{file_col}{Colun containing file paths}
+\item{file_col}{Column containing file paths}
 
 \item{timestamp_col}{column containing timestamps in format "\%Y-\%m-\%d \%H:\%M:\%S"}
 
