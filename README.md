@@ -143,6 +143,15 @@ animl::animl_install()
 
 You will be prompted to restart your R session.
 
+On Windows and Linux, `animl_install()` installs the CUDA 13.0 build of PyTorch so that animl can use an NVIDIA GPU.
+This requires NVIDIA driver 580 or newer (check with `nvidia-smi`). On macOS, the standard PyTorch build is installed.
+
+If you set up `animl_env` with an earlier version of animl, rebuild it to get the GPU-enabled PyTorch:
+```R
+animl::delete_pyenv()
+animl::animl_install()
+```
+
 
 Animl-r can also be installed by downloading this repo, opening the animl.Rproj file in RStudio and selecting Build -> Install Package.
 

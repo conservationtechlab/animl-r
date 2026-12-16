@@ -1,5 +1,9 @@
 # VARIABLE FOR VERSION
 ANIML_VERSION <- "3.4.0"
+# CUDA 13.0 builds of torch (PyPI only has CPU builds on Windows).
+# Install torch from this index alone, before animl: with --extra-index-url pip
+# would pick a newer CPU build from PyPI.
+TORCH_INDEX_URL <- "https://download.pytorch.org/whl/cu130"
 
 animl_module_installed <- function() {
   tryCatch(
@@ -170,6 +174,10 @@ animl_install <- function(envname = "animl_env", python_version = "3.12") {
     else{
       message("\n3. Installing animl-py...")
       package <- sprintf("animl==%s", ANIML_VERSION)
+      if (Sys.info()[["sysname"]] != "Darwin") {
+        reticulate::py_install(c("torch", "torchvision"), pip=TRUE,
+                               pip_options=paste("--index-url", TORCH_INDEX_URL))
+      }
       reticulate::py_install(package, pip=TRUE)
       message("animl successfully installed. Restart R session to see changes.\n")
     }
@@ -216,6 +224,10 @@ update_animl_py <- function(envname = "animl_env") {
   }
   # reinstall animl
   else{
+    if (Sys.info()[["sysname"]] != "Darwin") {
+      reticulate::py_install(c("torch", "torchvision"), pip=TRUE,
+                             pip_options=paste("--index-url", TORCH_INDEX_URL))
+    }
     reticulate::py_install(sprintf("animl==%s", ANIML_VERSION), pip=TRUE)
     message("animl successfully installed. Restart R session to see changes.\n")
     
@@ -250,6 +262,10 @@ create_pyenv <- function(envname = "animl_env", python_version = "3.12") {
   # 3) Install animl-py
   message("\n3. Installing animl-py...")
   package <- sprintf("animl==%s", ANIML_VERSION)
+  if (Sys.info()[["sysname"]] != "Darwin") {
+    reticulate::py_install(c("torch", "torchvision"), envname=envname, pip=TRUE,
+                           pip_options=paste("--index-url", TORCH_INDEX_URL))
+  }
   reticulate::py_install(package, envname=envname, pip=TRUE)
   
   # 4) Check external dependencies
@@ -335,6 +351,7 @@ animl_install_instructions <- function() {
     "  WIN: ~\\.virtualenvs\\animl_env\\Scripts\\activate\n",
     "  LIN: source ~/.virtualenvs/animl_env/bin/activate\n",
     "  pip install --upgrade pip\n",
+    "  pip install torch torchvision --index-url ", TORCH_INDEX_URL, "  (skip on macOS)\n",
     "  pip install animl\n\n",
     "Restart R session and reload animl library.",
     sep = ""
