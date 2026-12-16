@@ -93,3 +93,20 @@ test_that("sequence_classification drops only the failed rows", {
   expect_equal(nrow(result), 2)
   expect_setequal(result$filepath, c("a.jpg", "b.jpg"))
 })
+
+test_that("sequence_classification handles no animal detections", {
+  animals <- data.frame(filepath = character(0), station = character(0), datetime = character(0),
+                        conf = numeric(0), category = integer(0), stringsAsFactors = FALSE)
+  empty <- data.frame(filepath = c("e1.jpg", "h1.jpg"), station = "A",
+                      datetime = c("2023-01-01 10:00:00", "2023-01-01 12:00:00"),
+                      conf = c(NA, 0.8), category = c(0L, 2L),
+                      prediction = c("empty", "human"), confidence = c(1, 0.8),
+                      stringsAsFactors = FALSE)
+  # classify() returns an empty 1-D array when there are no animals
+  predictions <- list(predictions = array(numeric(0)), failed_rows = integer(0))
+  result <- sequence_classification(animals, empty, predictions, c("cat", "dog"), station_col = "station")
+  expect_equal(result$prediction, c("empty", "human"))
+
+  result <- sequence_classification(animals, NULL, array(numeric(0)), c("cat", "dog"), station_col = "station")
+  expect_equal(nrow(result), 0)
+})

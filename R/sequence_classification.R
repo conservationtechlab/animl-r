@@ -62,6 +62,10 @@ sequence_classification<-function(animals,
     predictions_raw <- predictions
     failed_rows <- NULL
   }
+  # classify() returns an empty 1-D array when there are no animals
+  if (!is.null(predictions_raw) && length(predictions_raw) == 0) {
+    predictions_raw <- matrix(numeric(0), nrow = 0, ncol = length(classes))
+  }
   if (!is(predictions_raw, "matrix")) { stop("'predictions_raw' must be a matrix") }
   
   # remove failed_rows

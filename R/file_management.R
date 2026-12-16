@@ -303,7 +303,7 @@ active_times <- function(manifest,
 #' @param sort_columns vector of columns to sort by before calculating sequences. Defaults to NULL, which sorts by station_col and timestamp_col.
 #' @param file_col column name representing the file path, must be present in manifest. Defaults to "filepath".
 #' @param timestamp_col column name representing the timestamp in format "%Y-%m-%d %H:%M:%S". Defaults to "datetime".
-#' @param maxdiff maximum time difference in seconds between consecutive images in the same sequence, default = 60
+#' @param maxdiff maximum time difference in seconds from the first image of a sequence for an image to join it, default = 60
 #'
 #' @returns manifest with sequence column, with a unique number associated with each sequence
 #' @export

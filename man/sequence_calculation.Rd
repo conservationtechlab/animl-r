@@ -24,7 +24,7 @@ sequence_calculation(
 
 \item{timestamp_col}{column name representing the timestamp in format "\%Y-\%m-\%d \%H:\%M:\%S". Defaults to "datetime".}
 
-\item{maxdiff}{maximum time difference in seconds between consecutive images in the same sequence, default = 60}
+\item{maxdiff}{maximum time difference in seconds from the first image of a sequence for an image to join it, default = 60}
 }
 \value{
 manifest with sequence column, with a unique number associated with each sequence
