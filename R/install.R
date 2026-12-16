@@ -86,10 +86,11 @@ load_animl <- function(envname = "animl_env",
       animl_py <- reticulate::import("animl", delay_load = TRUE)
       animl_py_version <- animl_py$'__version__'
       
+      
       # check version match
       if (!(extract_major_minor(animl_py_version) == extract_major_minor(ANIML_VERSION))) {
-        msg(paste0("animl-py version conflicts with current version.\n",
-                   "To update animl-py, run animl::update_animl_py()."))
+        msg(paste0("animl-py version ",animl_py_version," incompatible with current version: ", ANIML_VERSION, 
+                   "\nTo update animl-py, run animl::update_animl_py()."))
       }
       # correct version
       else {
@@ -175,6 +176,7 @@ animl_install <- function(envname = "animl_env", python_version = "3.12") {
       message("\n3. Installing animl-py...")
       package <- sprintf("animl==%s", ANIML_VERSION)
       if (Sys.info()[["sysname"]] != "Darwin") {
+        # install torch first
         reticulate::py_install(c("torch", "torchvision"), pip=TRUE,
                                pip_options=paste("--index-url", TORCH_INDEX_URL))
       }
