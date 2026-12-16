@@ -51,7 +51,9 @@ jobs:
           fi
 
           "$PYTHON_BIN" -m pip install --upgrade pip
-          "$PYTHON_BIN" -m pip install animl
+          # same requirement animl_install() uses: any patch of the pinned minor release
+          ANIML_VERSION=$(sed -n 's/^ANIML_VERSION <- "\(.*\)"$/\1/p' R/install.R)
+          "$PYTHON_BIN" -m pip install "animl~=$ANIML_VERSION"
 
           if [[ "$RUNNER_OS" == "Windows" ]]; then
             # R on Windows can't resolve git-bash paths like /c/Users/...

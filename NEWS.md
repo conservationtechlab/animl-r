@@ -11,6 +11,8 @@
 - `active_times()`: First argument renamed from `manifest_dir` to `manifest`. It takes a manifest data frame only. Default `camera_depth` changed from `0` to `1`, counted from the folder shared by every file, so one folder per camera works without arguments.
 - `sequence_calculation()`: Now checks that `file_col` is present in the manifest, matching animl-py.
 
+- `animl_install()`, `update_animl_py()`, `create_pyenv()`: Install any animl-py patch release in the same minor series (`animl~=3.4.0`) instead of one exact version, since animl and animl-py patch releases are independent. `load_animl()` accepts any such patch, and `update_animl_py()` upgrades to the newest one.
+
 ## Bug Fixes
 
 - `active_times()`: Fixed an error on every call caused by passing an argument name animl-py does not accept.

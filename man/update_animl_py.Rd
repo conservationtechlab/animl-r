@@ -2,7 +2,7 @@
 % Please edit documentation in R/install.R
 \name{update_animl_py}
 \alias{update_animl_py}
-\title{Update animl-py version for the given environment}
+\title{Update animl-py to the newest patch release compatible with this version of animl}
 \usage{
 update_animl_py(envname = "animl_env")
 }
@@ -13,7 +13,7 @@ update_animl_py(envname = "animl_env")
 None
 }
 \description{
-Update animl-py version for the given environment
+Update animl-py to the newest patch release compatible with this version of animl
 }
 \examples{
 \dontrun{update_animl_py(envname = "animl_env")}
