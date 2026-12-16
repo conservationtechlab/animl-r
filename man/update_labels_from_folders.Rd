@@ -2,7 +2,7 @@
 % Please edit documentation in R/export.R
 \name{update_labels_from_folders}
 \alias{update_labels_from_folders}
-\title{Udate Results from File Browser}
+\title{Update Results from File Browser}
 \usage{
 update_labels_from_folders(manifest, export_dir, unique_name = "uniquename")
 }
@@ -14,10 +14,10 @@ update_labels_from_folders(manifest, export_dir, unique_name = "uniquename")
 \item{unique_name}{column containing unique file names}
 }
 \value{
-dataframe with new "Species" column that contains the verified species
+manifest merged with a new "label" column that contains the verified species
 }
 \description{
-Udate Results from File Browser
+Update Results from File Browser
 }
 \examples{
 \dontrun{

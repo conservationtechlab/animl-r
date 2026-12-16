@@ -43,3 +43,19 @@ test_that("plot_all_bounding_boxes min_conf defaults to 0, matching plot_box", {
   expect_equal(formals(plot_all_bounding_boxes)$min_conf, 0)
   expect_equal(formals(plot_box)$min_conf, 0)
 })
+
+# as_category_dict -------------------------------------------------------
+
+test_that("as_category_dict converts named lists to integer-keyed python dicts", {
+  skip_if(!animl_py_available(), "animl_py not available")
+  colors <- animl:::as_category_dict(list("0" = c(255, 255, 255), "1" = c(0, 255, 0)), color = TRUE)
+  builtins <- reticulate::import_builtins(convert = FALSE)
+  expect_equal(reticulate::py_to_r(builtins$str(colors[1L])), "(0, 255, 0)")
+  labels <- animl:::as_category_dict(list("1" = "animal"))
+  expect_equal(reticulate::py_to_r(labels[1L]), "animal")
+})
+
+test_that("as_category_dict passes NULL through and rejects non-numeric names", {
+  expect_null(animl:::as_category_dict(NULL))
+  expect_error(animl:::as_category_dict(list(deer = "deer")), "category IDs")
+})

@@ -49,7 +49,7 @@ extract_miew_embeddings <- function(miew_model,
 #'
 #' @param A square matrix
 #'
-#' @return martix A with diagonals removed
+#' @return matrix A with diagonals removed
 #' @export
 #'
 #' @examples

@@ -5,20 +5,24 @@
 \title{Get start and stop dates for each camera folder.}
 \usage{
 active_times(
-  manifest_dir,
+  manifest,
   file_col = "filepath",
-  camera_depth = 0,
+  camera_depth = 1,
   timestamp_col = "datetime"
 )
 }
 \arguments{
-\item{manifest_dir}{either file manifest or directory of files to analyze}
+\item{manifest}{file manifest dataframe with file paths and timestamps}
 
 \item{file_col}{column in manifest to use for file paths, defaults to "filepath"}
 
-\item{camera_depth}{directory depth from which to split cameras}
+\item{camera_depth}{depth of the camera directory, counted from the deepest folder that
+contains every file in the manifest (depth 0). For example, if file paths are in the
+format "root/camera/file.jpg", camera_depth would be 1. Defaults to 1.
+Ignored if manifest already has a "camera" column.}
 
-\item{timestamp_col}{column in manifest to use for datetime information, defaults to "datetime"}
+\item{timestamp_col}{column in manifest to use for datetime information, defaults to "datetime".
+If missing, file modification times are used.}
 }
 \value{
 times dataframe with min and max timestamp per camera
@@ -28,6 +32,6 @@ Get start and stop dates for each camera folder.
 }
 \examples{
 \dontrun{
-times <- active_times(manifest, camera_depth=2)
+times <- active_times(manifest)
 }
 }

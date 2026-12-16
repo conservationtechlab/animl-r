@@ -10,7 +10,7 @@ remove_diagonal(A)
 \item{A}{square matrix}
 }
 \value{
-martix A with diagonals removed
+matrix A with diagonals removed
 }
 \description{
 Removes the diagonal elements from a square matrix.

@@ -16,15 +16,15 @@ sequence_calculation(
 \arguments{
 \item{manifest}{dataframe of images with station and timestamp columns}
 
-\item{station_col}{a column in the animals and empty data frame that indicates the camera or camera station}
+\item{station_col}{column in manifest that indicates the camera or camera station}
 
-\item{sort_columns}{list of columns to sort by before calculating sequences. Defaults to None, which sorts by station_col and timestamp_col.}
+\item{sort_columns}{vector of columns to sort by before calculating sequences. Defaults to NULL, which sorts by station_col and timestamp_col.}
 
-\item{file_col}{column name representing the file path. Defaults to "filepath".}
+\item{file_col}{column name representing the file path, must be present in manifest. Defaults to "filepath".}
 
 \item{timestamp_col}{column name representing the timestamp in format "\%Y-\%m-\%d \%H:\%M:\%S". Defaults to "datetime".}
 
-\item{maxdiff}{max time difference in seconds between sequences, default = 60}
+\item{maxdiff}{maximum time difference in seconds between consecutive images in the same sequence, default = 60}
 }
 \value{
 manifest with sequence column, with a unique number associated with each sequence

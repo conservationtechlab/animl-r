@@ -1,7 +1,7 @@
-#' Load a Classifier Model and Class_list
+#' Load a Classifier Model and Class List
 #'
 #' @param model_path path to model
-#' @param classes path to class list or loaded class list
+#' @param classes path to class list, loaded class list, or number of classes
 #' @param device send model to the specified device
 #' @param architecture model architecture
 #' @param quiet bool, provide device information to user
@@ -56,7 +56,7 @@ load_class_list <- function(classlist_file){
 #' @param crop use bbox to crop images before feeding into model
 #' @param normalize normalize the tensor before inference
 #' @param batch_size batch size for generator 
-#' @param num_workers number of processes
+#' @param num_workers number of processes, defaults to 8
 #' @param device send model to the specified device
 #' @param out_file path to csv to save results to
 #'
@@ -73,7 +73,7 @@ classify <- function(model,
                      crop=TRUE,
                      normalize=TRUE,
                      batch_size=1,
-                     num_workers=1,
+                     num_workers=8,
                      device=NULL,
                      out_file=NULL){ 
   
@@ -104,7 +104,7 @@ classify <- function(model,
 #'
 #' @param animals manifest of animal detections 
 #' @param empty manifest of md human, vehicle and empty images
-#' @param predictions softmaxed likelihoods from predict_species
+#' @param predictions output of classify()
 #' @param class_list list of class labels
 #' @param best whether to return one prediction per file
 #' @param count whether to add a count column with number of detections of each species per file

@@ -7,7 +7,7 @@
 #' @param out_dir directory to save frames to if not null
 #' @param file_col string value indexing which column contains file paths
 #' @param parallel Toggle for parallel processing, defaults to TRUE
-#' @param num_workers number of processors to use if parallel, defaults to 4
+#' @param num_workers number of processors to use if parallel, defaults to 8
 #' @param quiet suppress progress bars and print statements, defaults to FALSE
 #'
 #' @return dataframe of still frames for each video
@@ -24,7 +24,7 @@ extract_frames <- function(files,
                            out_dir=NULL,
                            file_col="filepath",
                            parallel=TRUE,
-                           num_workers=4,
+                           num_workers=8,
                            quiet=FALSE){
   
   if (!is.null(fps)){ fps <- as.integer(fps) }
@@ -47,8 +47,7 @@ extract_frames <- function(files,
 #' Given a video path, return a specific frame as an RGB image
 #'
 #' @param video_path path to video file
-#' @param frame frame number to extract  (default is 0)
-
+#' @param frame frame number to extract (default is 0)
 #'
 #' @returns rgb_frame: extracted frame as RGB image
 #' @export

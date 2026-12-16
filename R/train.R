@@ -1,8 +1,8 @@
-#' Model Training
-#'
-#' This module provides functions for training and testing classifier models
-#'
-#' Kyra Swanson 2025
+# Model Training
+#
+# This module provides functions for training and testing classifier models
+#
+# Kyra Swanson 2025
 
 
 #' Train a model with a Config file

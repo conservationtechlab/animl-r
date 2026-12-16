@@ -157,7 +157,7 @@ animl_install <- function(envname = "animl_env", python_version = "3.12") {
     # 2. Create new environment
     message("\n", sprintf("2. Creating a Python Environment (%s)", envname))
     animl_path <- tryCatch(expr = create_pyenv(python_version = python_version, envname = envname),
-                           error = function(e) stop(e, "An error occur when animl_install was creating the Python Environment."))
+                           error = function(e) stop(e, "An error occurred when animl_install was creating the Python Environment."))
     message("animl successfully installed. Restart R session to see changes.\n")
   }
   # animl_env exists

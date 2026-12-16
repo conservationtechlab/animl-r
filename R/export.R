@@ -4,7 +4,7 @@
 #' @param out_dir Destination directory for species folders
 #' @param out_file if provided, save the manifest to this file
 #' @param label_col specify 'prediction' for species or 'category_label' for megadetector class
-#' @param file_col Colun containing file paths
+#' @param file_col Column containing file paths
 #' @param timestamp_col  column containing timestamps in format "%Y-%m-%d %H:%M:%S"
 #' @param station_col column containing station names
 #' @param unique_name Unique image name identifier 
@@ -59,13 +59,13 @@ remove_link <- function(manifest, link_col='link'){
 }
 
 
-#' Udate Results from File Browser
+#' Update Results from File Browser
 #'
 #' @param manifest dataframe containing file data and predictions
 #' @param export_dir directory to sort files into
 #' @param unique_name column containing unique file names
 #'
-#' @return dataframe with new "Species" column that contains the verified species
+#' @return manifest merged with a new "label" column that contains the verified species
 #' @export
 #'
 #' @examples
@@ -141,7 +141,7 @@ export_train_val_test <- function(manifest,
 #' @param info info section of COCO file, named list
 #' @param licenses licenses section of COCO file, array
 #'
-#' @return coco formated json
+#' @return coco formatted json
 #' @export
 #'
 #' @examples
@@ -292,9 +292,9 @@ export_camtrapR <- function(manifest,
 
 #' Converts the Manifests to a csv file that contains columns needed for TimeLapse conversion in later step
 #'
-#' @param manifest a DataFrame that has entries of anuimal classification
-#' @param out_dir location of root directory where all images are stored (can contain subdirectories)
-#' @param only_animal A bool that confirms whether we want only animal detctions or all
+#' @param manifest a DataFrame that has entries of animal classification
+#' @param out_dir directory where the csv files will be saved
+#' @param only_animal A bool that confirms whether we want only animal detections or all
 #'
 #' @returns animals.csv, non-anim.csv, csv_loc
 #' @export 

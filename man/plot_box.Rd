@@ -29,9 +29,13 @@ plot_box(
 
 \item{show_confidence}{If true, show confidence score above the box.}
 
-\item{colors}{Named list mapping class labels to BGR color tuples for the bounding boxes.}
+\item{colors}{Named list mapping detector category IDs to BGR colors for the bounding boxes,
+e.g. list("0" = c(255, 255, 255), "1" = c(0, 255, 0), "2" = c(0, 0, 255), "3" = c(255, 0, 0)).
+Must have one entry per detector category. NULL uses the defaults shown.}
 
-\item{detector_labels}{Named list mapping detector categories to human-readable labels.}
+\item{detector_labels}{Named list mapping detector category IDs to human-readable labels,
+e.g. list("0" = "empty", "1" = "animal", "2" = "human", "3" = "vehicle").
+NULL uses the defaults shown.}
 
 \item{return_img}{If true, return the image array with boxes overlaid, otherwise display it}
 }

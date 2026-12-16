@@ -18,7 +18,7 @@ export_coco(manifest, class_dict, out_file, info = NULL, licenses = NULL)
 \item{licenses}{licenses section of COCO file, array}
 }
 \value{
-coco formated json
+coco formatted json
 }
 \description{
 Converts the .csv file to a COCO-formatted .json file.

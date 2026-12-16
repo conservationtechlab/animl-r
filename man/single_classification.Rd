@@ -19,7 +19,7 @@ single_classification(
 
 \item{empty}{manifest of md human, vehicle and empty images}
 
-\item{predictions}{softmaxed likelihoods from predict_species}
+\item{predictions}{output of classify()}
 
 \item{class_list}{list of class labels}
 

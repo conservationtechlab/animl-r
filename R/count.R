@@ -1,13 +1,13 @@
-#' Count Module
-#'
-#' This module provides functions for counting animal detections
-#' across image sequences. Ported from animl-py's Python implementation
-#' as native R code (not a reticulate wrapper around animl-py) -- see
-#' count_detections() and deduplicate() below, which reuse the
-#' existing native sequence_calculation() from file_management.R
-#' rather than calling into Python.
-#'
-#' Nikita Sharma 2026
+# Count Module
+#
+# This module provides functions for counting animal detections
+# across image sequences. Ported from animl-py's Python implementation
+# as native R code (not a reticulate wrapper around animl-py) -- see
+# count_detections() and deduplicate() below, which reuse the
+# existing native sequence_calculation() from file_management.R
+# rather than calling into Python.
+#
+# Nikita Sharma 2026
 
 
 #' Compute intersection-over-union between two bounding boxes

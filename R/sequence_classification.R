@@ -11,16 +11,16 @@
 #' Classification confidence is weighted by MD confidence.
 #'
 #' @param animals sub-selection of all images that contain MD animals
-#' @param empty optional, data frame non-animal images (empty, human and vehicle) that will be merged back with animal imagages
-#' @param predictions data frame of prediction probabilities from the classifySpecies function
+#' @param empty optional, data frame non-animal images (empty, human and vehicle) that will be merged back with animal images
+#' @param predictions output of classify(), or a matrix of prediction probabilities
 #' @param classes class list associated with classifier model
 #' @param station_col a column in the animals and empty data frame that indicates the camera or camera station
-#' @param empty_class a string indicating the class that should be considered 'Empty'
-#' @param human_class a string indicating the class that should be considered 'Human'
-#' @param vehicle_class a string indicating the class that should be considered 'Vehicle'
-#' @param sort_columns optional sort order. The default null becomes 'station_column' and 'timestamp_col'
-#' @param file_col a field indicating a single record. The default is FilePath for single images/videos.
-#' @param timestamp_col a column containing timestamp information. The default is 'datetime
+#' @param empty_class a string indicating the classifier class that should be considered 'Empty', defaults to "" (none)
+#' @param human_class a string indicating the classifier class that should be considered 'Human', defaults to "" (none)
+#' @param vehicle_class a string indicating the classifier class that should be considered 'Vehicle', defaults to "" (none)
+#' @param sort_columns optional sort order. The default NULL becomes station_col and timestamp_col
+#' @param file_col a field indicating a single record. The default is 'filepath' for single images/videos.
+#' @param timestamp_col a column containing timestamp information. The default is 'datetime'
 #' @param maxdiff maximum difference between images in seconds to be included in a sequence, defaults to 60
 #'
 #' @return data frame with predictions and confidence values for animals and empty images
@@ -35,6 +35,7 @@
 #'                                    station_col="StationID",
 #'                                    empty_class = "Empty",
 #'                                    sort_columns = c("StationID", "DateTime"),
+#'                                    timestamp_col = "DateTime",
 #'                                    maxdiff=60)
 #' }
 sequence_classification<-function(animals,
@@ -139,7 +140,7 @@ sequence_classification<-function(animals,
       classes <- classes[!(1:length(classes) %in% (which(classes[(nclasses+1):length(classes)]=="vehicle")+nclasses))]
     }
     
-    #set columns if the are not in classes
+    #set columns if they are not in classes
     if(empty_class==""){
       empty_col<-which(names(predempty)=="confidence.empty")
     }
