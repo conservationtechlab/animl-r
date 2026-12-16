@@ -12,11 +12,10 @@
 #' @param detector_labels Named list mapping detector category IDs to human-readable labels,
 #'   e.g. list("0" = "empty", "1" = "animal", "2" = "human", "3" = "vehicle").
 #'   NULL uses the defaults shown.
-#' @param return_img If true, return the full-size image array (BGR) with boxes overlaid
-#'   instead of plotting it
-#' @param max_size longest side, in pixels, of the image drawn in the plot panel.
-#'   Larger images are scaled down first, so full-resolution camera images plot quickly.
-#'   NULL plots at full size. Ignored if return_img is TRUE.
+#' @param return_img If true, return the image array (BGR) with boxes overlaid instead of plotting it
+#' @param max_size scale the image down so its longest side is at most this many pixels,
+#'   for the image plotted or returned. Defaults to NULL: 1280 when plotting, so
+#'   full-resolution camera images plot quickly, and full size when return_img is TRUE.
 #'
 #' @return the image array if return_img is TRUE, otherwise NULL invisibly and the image
 #'   with bounding boxes is drawn in the plot panel
@@ -36,39 +35,25 @@ plot_box <- function(rows,
                      colors=NULL,
                      detector_labels=NULL,
                      return_img=FALSE,
-                     max_size=1280) {
+                     max_size=NULL) {
+
+  # animl-py would show the image with cv2.imshow, in a window that blocks R
+  # until a key is pressed, so get the image back and draw it in the plot panel
+  if (is.null(max_size) && !return_img) { max_size <- 1280L }
+  if (!is.null(max_size)) { max_size <- as.integer(max_size) }
 
   animl_py <- .animl_internal$animl_py
-  args <- list(rows,
-               file_col=file_col,
-               min_conf=min_conf,
-               classifier_label_col=classifier_label_col,
-               detector_category_col=detector_category_col,
-               show_confidence=show_confidence,
-               colors=as_category_dict(colors, color=TRUE),
-               detector_labels=as_category_dict(detector_labels),
-               return_img=TRUE)
-  if (return_img) {
-    return(do.call(animl_py$plot_box, args))
-  }
-
-  # animl-py would show the image with cv2.imshow at full resolution, which opens
-  # a window bigger than the screen and blocks R until a key is pressed.
-  # Get the image back instead, unconverted so it can be shrunk before it is
-  # copied into R, and draw it in the plot panel.
-  plot_box_py <- reticulate::import("animl", convert = FALSE)$plot_box
-  img <- do.call(plot_box_py, args)
-  if (!is.null(max_size)) {
-    shape <- reticulate::py_to_r(img$shape)
-    scale <- max_size / max(shape[[1]], shape[[2]])
-    if (scale < 1) {
-      cv2 <- reticulate::import("cv2", convert = FALSE)
-      new_size <- reticulate::tuple(max(1L, as.integer(round(shape[[2]] * scale))),
-                                    max(1L, as.integer(round(shape[[1]] * scale))))
-      img <- cv2$resize(img, new_size, interpolation = cv2$INTER_AREA)
-    }
-  }
-  img <- reticulate::py_to_r(img)
+  img <- animl_py$plot_box(rows,
+                           file_col=file_col,
+                           min_conf=min_conf,
+                           classifier_label_col=classifier_label_col,
+                           detector_category_col=detector_category_col,
+                           show_confidence=show_confidence,
+                           colors=as_category_dict(colors, color=TRUE),
+                           detector_labels=as_category_dict(detector_labels),
+                           return_img=TRUE,
+                           max_size=max_size)
+  if (return_img) { return(img) }
 
   old_par <- graphics::par(mar = c(0, 0, 0, 0))
   on.exit(graphics::par(old_par))

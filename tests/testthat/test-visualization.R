@@ -62,8 +62,9 @@ test_that("as_category_dict passes NULL through and rejects non-numeric names", 
 
 # plot_box ---------------------------------------------------------------
 
-test_that("plot_box has max_size parameter defaulting to 1280", {
-  expect_equal(formals(plot_box)$max_size, 1280)
+test_that("plot_box has max_size parameter defaulting to NULL", {
+  expect_true("max_size" %in% names(formals(plot_box)))
+  expect_null(formals(plot_box)$max_size)
 })
 
 test_that("plot_box draws in the plot panel and return_img gives the full-size image", {
@@ -84,4 +85,5 @@ test_that("plot_box draws in the plot panel and return_img gives the full-size i
   expect_true(file.exists(png_file))
 
   expect_equal(dim(plot_box(rows, return_img = TRUE)), c(1500, 2000, 3))
+  expect_equal(dim(plot_box(rows, return_img = TRUE, max_size = 500)), c(375, 500, 3))
 })
