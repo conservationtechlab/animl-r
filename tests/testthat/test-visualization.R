@@ -59,3 +59,29 @@ test_that("as_category_dict passes NULL through and rejects non-numeric names", 
   expect_null(animl:::as_category_dict(NULL))
   expect_error(animl:::as_category_dict(list(deer = "deer")), "category IDs")
 })
+
+# plot_box ---------------------------------------------------------------
+
+test_that("plot_box has max_size parameter defaulting to 1280", {
+  expect_equal(formals(plot_box)$max_size, 1280)
+})
+
+test_that("plot_box draws in the plot panel and return_img gives the full-size image", {
+  skip_if(!animl_py_available(), "animl_py not available")
+  np <- reticulate::import("numpy", convert = FALSE)
+  cv2 <- reticulate::import("cv2", convert = FALSE)
+  img_file <- tempfile(fileext = ".jpg")
+  cv2$imwrite(img_file, np$zeros(reticulate::tuple(1500L, 2000L, 3L), dtype = "uint8"))
+  rows <- data.frame(filepath = img_file, category = 1L, conf = 0.9,
+                     bbox_x = 0.25, bbox_y = 0.25, bbox_w = 0.5, bbox_h = 0.4,
+                     stringsAsFactors = FALSE)
+
+  png_file <- tempfile(fileext = ".png")
+  grDevices::png(png_file)
+  result <- plot_box(rows)
+  grDevices::dev.off()
+  expect_null(result)
+  expect_true(file.exists(png_file))
+
+  expect_equal(dim(plot_box(rows, return_img = TRUE)), c(1500, 2000, 3))
+})

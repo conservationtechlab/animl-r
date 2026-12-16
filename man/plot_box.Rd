@@ -13,7 +13,8 @@ plot_box(
   show_confidence = FALSE,
   colors = NULL,
   detector_labels = NULL,
-  return_img = FALSE
+  return_img = FALSE,
+  max_size = 1280
 )
 }
 \arguments{
@@ -37,10 +38,16 @@ Must have one entry per detector category. NULL uses the defaults shown.}
 e.g. list("0" = "empty", "1" = "animal", "2" = "human", "3" = "vehicle").
 NULL uses the defaults shown.}
 
-\item{return_img}{If true, return the image array with boxes overlaid, otherwise display it}
+\item{return_img}{If true, return the full-size image array (BGR) with boxes overlaid
+instead of plotting it}
+
+\item{max_size}{longest side, in pixels, of the image drawn in the plot panel.
+Larger images are scaled down first, so full-resolution camera images plot quickly.
+NULL plots at full size. Ignored if return_img is TRUE.}
 }
 \value{
-no return value, produces bounding box in plot panel
+the image array if return_img is TRUE, otherwise NULL invisibly and the image
+with bounding boxes is drawn in the plot panel
 }
 \description{
 Plot bounding boxes on image from md results

@@ -27,6 +27,7 @@
 - `sequence_classification()`: Works when there are no animal detections, instead of stopping with "'predictions_raw' must be a matrix".
 - `detect()`: Always returns `detections` and `failed_files`, including when a checkpoint already covers every image and animl-py returns only the detections.
 - `parse_detections()`: Accepts checkpoint files loaded with `load_json()`, and works when exactly one file failed.
+- `plot_box()`: Draws the image in the R plot panel, scaled down so its longest side is at most `max_size` (new parameter, default 1280 pixels). It used to open a full-resolution OpenCV window, often bigger than the screen, that blocked R until a key was pressed. `return_img = TRUE` still returns the full-size image.
 - `plot_box()` and `plot_all_bounding_boxes()`: `colors` and `detector_labels` given as R named lists now work; their names are converted to the integer category IDs animl-py expects.
 
 # animl 3.3.0
