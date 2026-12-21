@@ -252,8 +252,9 @@ update_animl_py <- function(envname = "animl_env") {
   # reinstall animl
   else{
     if (.Platform$OS.type == "windows") {
+      # --force-reinstall so a CPU-only torch already in the env is replaced by the CUDA build
       reticulate::py_install(c("torch", "torchvision"), pip=TRUE,
-                             pip_options=paste("--index-url", TORCH_INDEX_URL))
+                             pip_options=paste("--force-reinstall --index-url", TORCH_INDEX_URL))
     }
     # --upgrade so an older compatible patch is replaced by the newest one
     reticulate::py_install(ANIML_REQUIREMENT, pip=TRUE, pip_options="--upgrade")
@@ -292,7 +293,7 @@ create_pyenv <- function(envname = "animl_env", python_version = "3.12") {
   package <- ANIML_REQUIREMENT
   if (.Platform$OS.type == "windows") {
     reticulate::py_install(c("torch", "torchvision"), envname=envname, pip=TRUE,
-                           pip_options=paste("--index-url", TORCH_INDEX_URL))
+                           pip_options=paste("--force-reinstall --index-url", TORCH_INDEX_URL))
   }
   reticulate::py_install(package, envname=envname, pip=TRUE)
   
@@ -379,7 +380,7 @@ animl_install_instructions <- function() {
     "  WIN: ~\\.virtualenvs\\animl_env\\Scripts\\activate\n",
     "  LIN: source ~/.virtualenvs/animl_env/bin/activate\n",
     "  pip install --upgrade pip\n",
-    "  pip install torch torchvision --index-url ", TORCH_INDEX_URL, "  (Windows only)\n",
+    "  pip install torch torchvision --force-reinstall --index-url ", TORCH_INDEX_URL, "  (Windows only)\n",
     "  pip install \"", ANIML_REQUIREMENT, "\"\n\n",
     "Restart R session and reload animl library.",
     sep = ""
