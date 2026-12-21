@@ -11,7 +11,7 @@
 - `single_classification()`: `predictions_output` renamed to `predictions`, and `failed_files` removed. Pass the output of `classify()`, and its failed rows are dropped.
 - `sequence_classification()`: Takes the output of `classify()` and drops its failed rows, instead of failed files.
 
-- `export_camtrapdp()`: Renamed from the misspelled `export_camptrapdp()`, which still works but is deprecated.
+- `export_camtrapdp()`: Renamed from the misspelled `export_camptrapdp()`, which has been removed.
 - `export_train_val_test()`: Added `groupby_col` parameter to keep groups (e.g. stations) from being shared between splits.
 - `save_classifier()`: Added `scaler` parameter to save a GradScaler state for mixed-precision training.
 - `extract_frames()`: Added `quiet` parameter to suppress progress bars and messages.

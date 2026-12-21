@@ -184,15 +184,6 @@ test_that("export_timelapse writes animals.csv to out_dir", {
   expect_true(file.exists(file.path(out, "animals.csv")))
 })
 
-# export_camtrapdp -------------------------------------------------------
-
-test_that("export_camptrapdp is a deprecated alias for export_camtrapdp", {
-  local_mocked_bindings(export_camtrapdp = function(...) list(...))
-  expect_warning(result <- export_camptrapdp("manifest", "out_dir", file_public = TRUE),
-                 "export_camtrapdp")
-  expect_equal(result, list("manifest", "out_dir", file_public = TRUE))
-})
-
 # export_train_val_test --------------------------------------------------
 
 test_that("export_train_val_test has groupby_col parameter defaulting to NULL", {
