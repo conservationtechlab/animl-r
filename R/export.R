@@ -219,33 +219,11 @@ export_camtrapdp <- function(manifest,
                              classifier_name=NULL){
   
   animl_py <- .animl_internal$animl_py
-  # animl-py releases before the rename only have the misspelled name
-  py_fn <- if (reticulate::py_has_attr(animl_py, "export_camtrapdp")) {
-    animl_py$export_camtrapdp
-  } else {
-    animl_py$export_camptrapdp
-  }
-  py_fn(manifest,
+  animl_py$export_camtrapdp(manifest,
         out_dir,
         file_public=file_public,
         classifier_name=classifier_name)
 }
-
-
-#' Deprecated misspelling of export_camtrapdp()
-#'
-#' @param ... arguments passed to export_camtrapdp()
-#'
-#' @returns list of media_df, observations_df, datapackage
-#' @export
-#'
-#' @examples
-#' \dontrun{export_camptrapdp(manifest, '~/exports/')}
-export_camptrapdp <- function(...){
-  .Deprecated("export_camtrapdp")
-  export_camtrapdp(...)
-}
-
 
 
 #' Export data into sorted folders organized by station
