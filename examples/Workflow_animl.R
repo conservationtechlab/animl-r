@@ -35,7 +35,10 @@ allframes <- extract_frames(files, frames=3, out_file=imageframes_file,
 # PyTorch Via Animl-Py
 md_py <- load_detector("/home/kyra/models/md_v5b.0.1.pt", model_type = 'mdv5')
 
-mdraw <- detect(md_py, allframes, 1280, 1280, batch_size=4)
+mdraw <- detect(md_py, allframes, 1280, 1280, batch_size=4, checkpoint_path = mdraw_file)
+
+mdraw <- load_json(mdraw_file)
+
 mdresults <- parse_detections(mdraw, manifest = allframes, out_file = detections_file)
 
 #select animal crops for classification

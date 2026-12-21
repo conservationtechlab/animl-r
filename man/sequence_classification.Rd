@@ -22,25 +22,25 @@ sequence_classification(
 \arguments{
 \item{animals}{sub-selection of all images that contain MD animals}
 
-\item{empty}{optional, data frame non-animal images (empty, human and vehicle) that will be merged back with animal imagages}
+\item{empty}{optional, data frame non-animal images (empty, human and vehicle) that will be merged back with animal images}
 
-\item{predictions}{data frame of prediction probabilities from the classifySpecies function}
+\item{predictions}{output of classify(), or a matrix of prediction probabilities}
 
 \item{classes}{class list associated with classifier model}
 
 \item{station_col}{a column in the animals and empty data frame that indicates the camera or camera station}
 
-\item{empty_class}{a string indicating the class that should be considered 'Empty'}
+\item{empty_class}{a string indicating the classifier class that should be considered 'Empty', defaults to "" (none)}
 
-\item{human_class}{a string indicating the class that should be considered 'Human'}
+\item{human_class}{a string indicating the classifier class that should be considered 'Human', defaults to "" (none)}
 
-\item{vehicle_class}{a string indicating the class that should be considered 'Vehicle'}
+\item{vehicle_class}{a string indicating the classifier class that should be considered 'Vehicle', defaults to "" (none)}
 
-\item{sort_columns}{optional sort order. The default null becomes 'station_column' and 'timestamp_col'}
+\item{sort_columns}{optional sort order. The default NULL becomes station_col and timestamp_col}
 
-\item{file_col}{a field indicating a single record. The default is FilePath for single images/videos.}
+\item{file_col}{a field indicating a single record. The default is 'filepath' for single images/videos.}
 
-\item{timestamp_col}{a column containing timestamp information. The default is 'datetime}
+\item{timestamp_col}{a column containing timestamp information. The default is 'datetime'}
 
 \item{maxdiff}{maximum difference between images in seconds to be included in a sequence, defaults to 60}
 }
@@ -61,13 +61,14 @@ Classification confidence is weighted by MD confidence.
 }
 \examples{
 \dontrun{
-predictions <-classify(classifier, images, resize_width=456, resize_height=456)
 animals <- get_animals(images)
 empty <- get_empty(images)
+predictions <- classify(classifier, animals, resize_width=456, resize_height=456)
 animals <- sequence_classification(animals, empty, predictions, classes,
-                                   station_column="StationID",
+                                   station_col="StationID",
                                    empty_class = "Empty",
                                    sort_columns = c("StationID", "DateTime"),
+                                   timestamp_col = "DateTime",
                                    maxdiff=60)
 }
 }

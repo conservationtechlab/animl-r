@@ -27,7 +27,7 @@ load_miew <- function(file_path, device=NULL){
 #' @export
 #'
 #' @examples
-#' \dontrun{embeddings = extract_embeddings(miew, manifest)}
+#' \dontrun{embeddings <- extract_miew_embeddings(miew, manifest)}
 extract_miew_embeddings <- function(miew_model,
                                     manifest,
                                     file_col="filepath",
@@ -49,7 +49,7 @@ extract_miew_embeddings <- function(miew_model,
 #'
 #' @param A square matrix
 #'
-#' @return martix A with diagonals removed
+#' @return matrix A with diagonals removed
 #' @export
 #'
 #' @examples

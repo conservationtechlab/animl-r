@@ -13,7 +13,8 @@ plot_box(
   show_confidence = FALSE,
   colors = NULL,
   detector_labels = NULL,
-  return_img = FALSE
+  return_img = FALSE,
+  max_size = NULL
 )
 }
 \arguments{
@@ -29,21 +30,30 @@ plot_box(
 
 \item{show_confidence}{If true, show confidence score above the box.}
 
-\item{colors}{Named list mapping class labels to BGR color tuples for the bounding boxes.}
+\item{colors}{Named list mapping detector category IDs to BGR colors for the bounding boxes,
+e.g. list("0" = c(255, 255, 255), "1" = c(0, 255, 0), "2" = c(0, 0, 255), "3" = c(255, 0, 0)).
+Must have one entry per detector category. NULL uses the defaults shown.}
 
-\item{detector_labels}{Named list mapping detector categories to human-readable labels.}
+\item{detector_labels}{Named list mapping detector category IDs to human-readable labels,
+e.g. list("0" = "empty", "1" = "animal", "2" = "human", "3" = "vehicle").
+NULL uses the defaults shown.}
 
-\item{return_img}{If true, return the image array with boxes overlaid, otherwise display it}
+\item{return_img}{If true, return the image array (BGR) with boxes overlaid instead of plotting it}
+
+\item{max_size}{scale the image down so its longest side is at most this many pixels,
+for the image plotted or returned. Defaults to NULL: 1280 when plotting, so
+full-resolution camera images plot quickly, and full size when return_img is TRUE.}
 }
 \value{
-no return value, produces bounding box in plot panel
+the image array if return_img is TRUE, otherwise NULL invisibly and the image
+with bounding boxes is drawn in the plot panel
 }
 \description{
 Plot bounding boxes on image from md results
 }
 \examples{
 \dontrun{
-test_image <- classify(classifier_model, test_image, file_col='filepath')
-plot_box(test_image, file_col='filepath', minconf = 0.5, prediction=TRUE)
+plot_box(manifest[1, ], file_col='filepath', min_conf=0.5,
+         classifier_label_col='prediction', show_confidence=TRUE)
 }
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/file_management.R
 \name{build_file_manifest}
 \alias{build_file_manifest}
-\title{File Management Module}
+\title{Find Image/Video Files and Gather exif Data}
 \usage{
 build_file_manifest(
   image_dir,
@@ -33,10 +33,6 @@ build_file_manifest(
 files dataframe with or without file dates
 }
 \description{
-This module provides functions and classes for managing files and directories.
-}
-\details{
-Kyra Swanson 2023
 Find Image/Video Files and Gather exif Data
 }
 \examples{

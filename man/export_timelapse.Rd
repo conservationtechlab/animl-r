@@ -7,11 +7,11 @@
 export_timelapse(manifest, out_dir, only_animal = TRUE)
 }
 \arguments{
-\item{manifest}{a DataFrame that has entries of anuimal classification}
+\item{manifest}{a DataFrame that has entries of animal classification}
 
-\item{out_dir}{location of root directory where all images are stored (can contain subdirectories)}
+\item{out_dir}{directory where the csv files will be saved}
 
-\item{only_animal}{A bool that confirms whether we want only animal detctions or all}
+\item{only_animal}{A bool that confirms whether we want only animal detections or all}
 }
 \value{
 animals.csv, non-anim.csv, csv_loc
@@ -20,5 +20,5 @@ animals.csv, non-anim.csv, csv_loc
 Converts the Manifests to a csv file that contains columns needed for TimeLapse conversion in later step
 }
 \examples{
-\dontrun{export_timelapse(animals, empty, '/path/to/images/')}
+\dontrun{csv_loc <- export_timelapse(manifest, '/path/to/output/')}
 }

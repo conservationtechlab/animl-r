@@ -13,7 +13,7 @@ classify(
   crop = TRUE,
   normalize = TRUE,
   batch_size = 1,
-  num_workers = 1,
+  num_workers = 8,
   device = NULL,
   out_file = NULL
 )
@@ -35,14 +35,14 @@ classify(
 
 \item{batch_size}{batch size for generator}
 
-\item{num_workers}{number of processes}
+\item{num_workers}{number of processes, defaults to 8}
 
 \item{device}{send model to the specified device}
 
 \item{out_file}{path to csv to save results to}
 }
 \value{
-list with two elements: $predictions model output logits. $failed_files paths that returned error on inference
+list with two elements: $predictions model output logits. $failed_rows rows of detections that returned error on inference
 }
 \description{
 Infer Species for Given Detections

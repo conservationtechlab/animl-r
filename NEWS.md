@@ -1,5 +1,34 @@
-# animl 3.3.1
+# animl 3.4.0
 
+## New Functions
+
+- `count_detections()`: Count detections per species in each sequence, taking the max or mean of the per-image counts.
+- `deduplicate()`: Remove overlapping detections within one image, keeping the most confident.
+
+## API Changes
+
+- `classify()`: The returned list is now named `predictions` and `failed_rows` (was `preditions` and `failed_files`). `failed_rows` holds the 1-based rows of `detections` that failed to load, so several crops of one image are handled separately.
+- `single_classification()`: `predictions_output` renamed to `predictions`, and `failed_files` removed. Pass the output of `classify()`, and its failed rows are dropped.
+- `sequence_classification()`: Takes the output of `classify()` and drops its failed rows, instead of failed files.
+
+- `export_camtrapdp()`: Renamed from the misspelled `export_camptrapdp()`, which has been removed.
+- `export_train_val_test()`: Added `groupby_col` parameter to keep groups (e.g. stations) from being shared between splits.
+- `save_classifier()`: Added `scaler` parameter to save a GradScaler state for mixed-precision training.
+- `extract_frames()`: Added `quiet` parameter to suppress progress bars and messages.
+- `plot_all_bounding_boxes()`: Changed default `min_conf` from `0.1` to `0`, matching `plot_box()` and animl-py.
+- `classify()` and `extract_frames()`: Changed default `num_workers` to `8`, matching animl-py.
+- `active_times()`: First argument renamed from `manifest_dir` to `manifest`. It takes a manifest data frame only. Default `camera_depth` changed from `0` to `1`, counted from the folder shared by every file, so one folder per camera works without arguments.
+- `sequence_calculation()`: Now checks that `file_col` is present in the manifest, matching animl-py.
+- `animl_install()`, `update_animl_py()`, `create_pyenv()`: Install any animl-py patch release in the same minor series (`animl~=3.4.0`) instead of one exact version, since animl and animl-py patch releases are independent. `load_animl()` accepts any such patch, and `update_animl_py()` upgrades to the newest one.
+
+## Bug Fixes
+
+- `active_times()`: Fixed an error on every call caused by passing an argument name animl-py does not accept.
+- `sequence_classification()`: Works when there are no animal detections, instead of stopping with "'predictions_raw' must be a matrix".
+- `detect()`: Always returns `detections` and `failed_files`, including when a checkpoint already covers every image and animl-py returns only the detections.
+- `parse_detections()`: Accepts checkpoint files loaded with `load_json()`, and works when exactly one file failed.
+- `plot_box()`: Draws the image in the R plot panel, scaled down so its longest side is at most 1280 pixels. It used to open a full-resolution OpenCV window, often bigger than the screen, that blocked R until a key was pressed. New `max_size` parameter sets the longest side of the image plotted or returned; `return_img = TRUE` returns the full-size image unless `max_size` is given.
+- `plot_box()` and `plot_all_bounding_boxes()`: `colors` and `detector_labels` given as R named lists now work; their names are converted to the integer category IDs animl-py expects.
 
 # animl 3.3.0
 
